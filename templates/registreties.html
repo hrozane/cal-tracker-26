@@ -19,14 +19,33 @@
                         <label for="reg_pw" class="form-label">Droša parole</label>
                         <input type="password" class="form-control" id="reg_pw" name="parole" required>
                     </div>
+                    <div>
+                    <form>
+                      <input type="radio" id="n" name="aktivitate" value="n">
+                      <label for=""n>Nesportoju</label><br>
+                      <input type="radio" id="1" name="aktivitate" value="1">
+                      <label for="1">Sportoju 1-2 reizes nedēļā</label><br>
+                      <input type="radio" id="2" name="aktivitate" value="2">
+                      <label for="2">Sportoju 2-3 reizes nedēļā</label>
+                      <input type="radio" id="3" name="aktivitate" value="3">
+                      <label for="3">Sportoju 4-5 reizes nedēļā</label>
+                      <input type="radio" id="4" name="aktivitate" value="4">
+                      <label for="4">Sportoju 6-7 reizes nedēļā</label>
+                    </form>
+                    </div>
                     <div class="mb-3">
-                        <label for="reg_pw" class="form-label">Droša parole</label>
-                        <input type="password" class="form-control" id="reg_pw" name="dzimums" required>
+                        <label for="merkis">Izvēlies savu mērķi:</label>
+
+                            <select name="merkis" id="merkis">
+                              <option value="z">Zaudēt svaru</option>
+                              <option value="u">Uzņemt svaru</option>
+                              <option value="s">Saglabāt svaru</option>
+                            </select>
                     </div>
                     <button type="submit" class="btn btn-success w-100">Izveidot profilu</button>
                 </form>
                 <p class="mt-3 text-center small">
-                    Jau esi savējais? <a href="/pieteikties">Dodies uz pieteikšanos!</a>
+                    Jau esi savējais? <a href="/pievienoties">Dodies uz pieteikšanos!</a>
                 </p>
             </div>
         </div>
