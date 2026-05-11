@@ -61,9 +61,7 @@ def sakums():
 
 @app.route("/registreties", methods=["GET", "POST"])
 def registreties():
-
     if request.method == "POST":
-
         lietotajs = request.form.get("lietotajs")
         vards = request.form.get("vards")
         parole = request.form.get("parole")
@@ -71,15 +69,11 @@ def registreties():
         merkis = request.form.get("merkis")
         aktivitates = request.form.get("aktivitate")
         parole_hash = generate_password_hash(parole)
-
         try:
             conn = get_db()
             c = conn.cursor()
-            c.execute("""
-            INSERT INTO lietotaji
-            (lietotajvards, vards, parole, dzimums, merkis, aktivitates)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """, (lietotajs, vards, parole_hash, dzimums, merkis, aktivitates))
+            c.execute("""INSERT INTO lietotaji (lietotajvards, vards, parole, dzimums, merkis, aktivitates)
+            VALUES (?, ?, ?, ?, ?, ?)""", (lietotajs, vards, parole_hash, dzimums, merkis, aktivitates))
             conn.commit()
             conn.close()
             flash("Profils veiksmīgi izveidots!", "success")
@@ -105,7 +99,6 @@ def pievienoties():
             return redirect(url_for("profils"))
         else:
             flash("Nepareizs lietotājvārds vai parole!", "danger")
-
     return render_template("pievienoties.html")
 
 @app.route("/iziet")
@@ -157,22 +150,14 @@ def est():
         conn = get_db()
         c = conn.cursor()
         c.execute("""
-        INSERT INTO ieraksti
-        (lietotajs_id, produkts, kalorijas, datums)
-        VALUES (?, ?, ?, ?)
-        """, (session["id"],produkts,kalorijas,datetime.now().strftime("%Y-%m-%d")))
-
+        INSERT INTO ieraksti(lietotajs_id, produkts, kalorijas, datums)
+        VALUES (?, ?, ?, ?)""", (session["id"],produkts,kalorijas,datetime.now().strftime("%Y-%m-%d")))
         conn.commit()
         conn.close()
-
         flash("Maltīte pievienota!", "success")
-
     conn = get_db()
     c = conn.cursor()
-
-    c.execute("""
-    SELECT * FROM ieraksti WHERE lietotajs_id = ? ORDER BY id DESC
-    """, (session["id"],))
+    c.execute("""SELECT * FROM ieraksti WHERE lietotajs_id = ? ORDER BY id DESC""", (session["id"],))
     ieraksti = c.fetchall()
     conn.close()
     return render_template("est.html", ieraksti=ieraksti)
