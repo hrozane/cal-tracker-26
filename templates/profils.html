@@ -1,6 +1,43 @@
 {% extends "base.html" %}
-
 {% block content %}
-<h1>Tavs profils </h1>
-<h2></h2>
+<h1 class="mb-4">
+    Sveika, {{ session["vards"] }}!
+</h1>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card custom-card">
+            <h3>Kaloriju statistika</h3>
+            {% if stats %}
+                <p>
+                    Dienas limits:
+                    <strong>
+                        {{ stats["dienas_kalorijas"] }} kcal
+                    </strong>
+                </p>
+                <p>
+                    Svars: {{ stats["svars"] }} kg
+                </p>
+                <p>
+                    Augums: {{ stats["augums"] }} cm
+                </p>
+            {% else %}
+                <p>
+                    Vēl nav aprēķinu.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card custom-card">
+            <h3>Uzņemtās kalorijas</h3>
+            <p>
+                {% if kcal["summa"] %}
+                    {{ kcal["summa"] }} kcal
+                {% else %}
+                    0 kcal
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
 {% endblock %}

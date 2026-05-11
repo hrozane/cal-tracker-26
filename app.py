@@ -1,76 +1,201 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-app = Flask(__name__)
+from datetime import datetime
 
-app.secret_key = "parole123"
+app = Flask(__name__)
+app.secret_key = "kcal_secret_2026"
+
+DB = "kcal.db"
+
+def get_db():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    conn = get_db()
+    c = conn.cursor()
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS lietotaji(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lietotajvards TEXT UNIQUE,
+        vards TEXT,
+        parole TEXT,
+        dzimums TEXT,
+        merkis TEXT,
+        aktivitates TEXT
+    )
+    """)
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS statistika(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lietotajs_id INTEGER,
+        vecums INTEGER,
+        svars REAL,
+        augums REAL,
+        aktivitates TEXT,
+        dienas_kalorijas INTEGER
+    )
+    """)
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS ieraksti(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lietotajs_id INTEGER,
+        produkts TEXT,
+        kalorijas INTEGER,
+        datums TEXT
+    )
+    """)
+
+    conn.commit()
+    conn.close()
 
 @app.route("/")
+@app.route("/sakums")
 def sakums():
-	return render_template("sakums.html")
-@app.route("/registreties")
+    return render_template("sakums.html")
+
+@app.route("/registreties", methods=["GET", "POST"])
 def registreties():
-	if request.method == 'POST':
-		lietotajs = request.form.get('lietotajs')
-		parole = request.form.get('parole')
-		dzimums = request.form.get('dzimums')
-		merkis = request.form.get('merkis')
-		
 
-		conn = sqlite3.connect("kcal.db")
-		conn.row_factory = sqlite3.Row
-		c = conn.cursor()
-		
-		cur.execute("""
-		INSERT INTO lietotaji (lietotajvards, vards, parole)
-		VALUES (?, ?, ?)
-		""", (lietotajs, vards, parole_hash))
+    if request.method == "POST":
 
-		conn.commit()
-		conn.close()
+        lietotajs = request.form.get("lietotajs")
+        vards = request.form.get("vards")
+        parole = request.form.get("parole")
+        dzimums = request.form.get("dzimums")
+        merkis = request.form.get("merkis")
+        aktivitates = request.form.get("aktivitate")
+        parole_hash = generate_password_hash(parole)
 
-	return redirect(url_for('pieteikties'))
-	return render_template("registreties.html")
-@app.route("/pievienoties")
+        try:
+            conn = get_db()
+            c = conn.cursor()
+            c.execute("""
+            INSERT INTO lietotaji
+            (lietotajvards, vards, parole, dzimums, merkis, aktivitates)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """, (lietotajs, vards, parole_hash, dzimums, merkis, aktivitates))
+            conn.commit()
+            conn.close()
+            flash("Profils veiksmīgi izveidots!", "success")
+            return redirect(url_for("pievienoties"))
+        except sqlite3.IntegrityError:
+            flash("Šāds lietotājvārds jau eksistē!", "danger")
+    return render_template("registreties.html")
+
+@app.route("/pievienoties", methods=["GET", "POST"])
 def pievienoties():
-	if request.method == 'POST':
-		lietotajs = request.form.get('lietotajs')
-		parole = request.form.get('parole')
+    if request.method == "POST":
+        lietotajs = request.form.get("lietotajs")
+        parole = request.form.get("parole")
+        conn = get_db()
+        c = conn.cursor()
+        c.execute("SELECT * FROM lietotaji WHERE lietotajvards = ?", (lietotajs,))
+        atbilde = c.fetchone()
+        conn.close()
+        if atbilde and check_password_hash(atbilde["parole"], parole):
+            session["id"] = atbilde["id"]
+            session["lietotajs"] = atbilde["lietotajvards"]
+            session["vards"] = atbilde["vards"]
+            return redirect(url_for("profils"))
+        else:
+            flash("Nepareizs lietotājvārds vai parole!", "danger")
 
-		conn = sqlite3.connect("kcal.db")
-		conn.row_factory = sqlite3.Row
-		c = conn.cursor()
-		c.execute("SELECT * FROM lietotaji WHERE lietotajvards = ?", (lietotajs,))
-		atbilde = c.fetchone()
-		conn.close()
-		if atbilde and check_password_hash(atbilde['parole'], parole):
-			session["id"] = atbilde['id']
-			session["lietotajs"] = atbilde['lietotajvards']
-			session["vards"] = atbilde['vards']
-			return redirect ('/')
-		else:
-			return "Nepareizi"
-	return render_template("pievienoties.html")
-@app.route("/base")
-def base():
-	pass 
-@app.route("/kalk")
+    return render_template("pievienoties.html")
+
+@app.route("/iziet")
+def iziet():
+    session.clear()
+    return redirect(url_for("sakums"))
+
+@app.route("/kalk", methods=["GET", "POST"])
 def kalk():
-	pass 
-@app.route("/rez")
-def rez():
-	pass 
+
+    if "id" not in session:
+        return redirect(url_for("pievienoties"))
+    rezultats = None
+    if request.method == "POST":
+        vecums = int(request.form.get("vecums"))
+        svars = float(request.form.get("svars"))
+        augums = float(request.form.get("augums"))
+        dzimums = request.form.get("dzimums")
+        aktivitates = float(request.form.get("aktivitate"))
+        merkis = request.form.get("merkis")
+        if dzimums == "v":
+            bmr = 10 * svars + 6.25 * augums - 5 * vecums + 5
+        else:
+            bmr = 10 * svars + 6.25 * augums - 5 * vecums - 161
+        kcal = int(bmr * aktivitates)
+        if merkis == "z":
+            kcal -= 300
+        elif merkis == "u":
+            kcal += 300
+        rezultats = kcal
+        conn = get_db()
+        c = conn.cursor()
+        c.execute("""
+        INSERT INTO statistika
+        (lietotajs_id, vecums, svars, augums, aktivitates, dienas_kalorijas)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """, (session["id"], vecums, svars, augums, aktivitates, kcal))
+        conn.commit()
+        conn.close()
+    return render_template("kalk.html", rezultats=rezultats)
+
+@app.route("/est", methods=["GET", "POST"])
+def est():
+    if "id" not in session:
+        return redirect(url_for("pievienoties"))
+    if request.method == "POST":
+        produkts = request.form.get("produkts")
+        kalorijas = int(request.form.get("kalorijas"))
+        conn = get_db()
+        c = conn.cursor()
+        c.execute("""
+        INSERT INTO ieraksti
+        (lietotajs_id, produkts, kalorijas, datums)
+        VALUES (?, ?, ?, ?)
+        """, (session["id"],produkts,kalorijas,datetime.now().strftime("%Y-%m-%d")))
+
+        conn.commit()
+        conn.close()
+
+        flash("Maltīte pievienota!", "success")
+
+    conn = get_db()
+    c = conn.cursor()
+
+    c.execute("""
+    SELECT * FROM ieraksti WHERE lietotajs_id = ? ORDER BY id DESC
+    """, (session["id"],))
+    ieraksti = c.fetchall()
+    conn.close()
+    return render_template("est.html", ieraksti=ieraksti)
+
 @app.route("/profils")
 def profils():
-	return render_template("profils.html") 
-@app.route("/est")
-def est():
-	pass 
-@app.route("/rez2")
-def rez2():
-	pass 
+    if "id" not in session:
+        return redirect(url_for("pievienoties"))
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+    SELECT * FROM statistika WHERE lietotajs_id = ? ORDER BY id DESC LIMIT 1
+    """, (session["id"],))
+    stats = c.fetchone()
+    c.execute("""
+    SELECT SUM(kalorijas) as summa FROM ieraksti WHERE lietotajs_id = ?
+    """, (session["id"],))
+    kcal = c.fetchone()
+    conn.close()
+    return render_template("profils.html",stats=stats,kcal=kcal)
 @app.route("/par")
 def par():
-	return render_template("par.html")
+    return render_template("par.html")
 if __name__ == "__main__":
-	app.run(debug = True)
+    init_db()
+    app.run(debug=True)

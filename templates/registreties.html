@@ -1,54 +1,52 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card shadow border-success">
-            <div class="card-body">
-                <h2 class="text-center mb-4">Reģistrēties ✍️</h2>
-                <form action="/registreties" method="POST">
-                    <div class="mb-3">
-                        <label for="reg_user" class="form-label">Izdomā lietotājvārdu</label>
-                        <input type="text" class="form-control" id="reg_user" name="lietotajs" placeholder="Tavs unikālais lietotājvārds:" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="vards" class="form-label">Tavs īstais vārds</label>
-                        <input type="text" class="form-control" id="reg_vards" name="vards" placeholder="Kā tevi saukt?" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="reg_pw" class="form-label">Droša parole</label>
-                        <input type="password" class="form-control" id="reg_pw" name="parole" required>
-                    </div>
-                    <div>
-                    <form>
-                      <input type="radio" id="n" name="aktivitate" value="n">
-                      <label for=""n>Nesportoju</label><br>
-                      <input type="radio" id="1" name="aktivitate" value="1">
-                      <label for="1">Sportoju 1-2 reizes nedēļā</label><br>
-                      <input type="radio" id="2" name="aktivitate" value="2">
-                      <label for="2">Sportoju 2-3 reizes nedēļā</label>
-                      <input type="radio" id="3" name="aktivitate" value="3">
-                      <label for="3">Sportoju 4-5 reizes nedēļā</label>
-                      <input type="radio" id="4" name="aktivitate" value="4">
-                      <label for="4">Sportoju 6-7 reizes nedēļā</label>
-                    </form>
-                    </div>
-                    <div class="mb-3">
-                        <label for="merkis">Izvēlies savu mērķi:</label>
-
-                            <select name="merkis" id="merkis">
-                              <option value="z">Zaudēt svaru</option>
-                              <option value="u">Uzņemt svaru</option>
-                              <option value="s">Saglabāt svaru</option>
-                            </select>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100">Izveidot profilu</button>
-                </form>
-                <p class="mt-3 text-center small">
-                    Jau esi savējais? <a href="/pievienoties">Dodies uz pieteikšanos!</a>
-                </p>
-            </div>
-        </div>
-    </div>
+<div class="form-box">
+    <h2 class="mb-4">
+        Reģistrācija
+    </h2>
+    <form method="POST">
+        <input type="text" name="lietotajs" class="form-control mb-3" placeholder="Lietotājvārds" required>
+        <input type="text" name="vards" class="form-control mb-3" placeholder="Vārds" required>
+        <input type="password" name="parole" class="form-control mb-3" placeholder="Parole" required>
+        <select name="dzimums" class="form-select mb-3" required>
+            <option value="">
+                Izvēlies dzimumu
+            </option>
+            <option value="s">
+                Sieviete
+            </option>
+            <option value="v">
+                Vīrietis
+            </option>
+        </select>
+        <select name="aktivitate" class="form-select mb-3">
+            <option value="1.2">
+                Nesportoju
+            </option>
+            <option value="1.375">
+                1-2 reizes nedēļā
+            </option>
+            <option value="1.55">
+                2-4 reizes nedēļā
+            </option>
+            <option value="1.725">
+                5-6 reizes nedēļā
+            </option>
+        </select>
+        <select name="merkis" class="form-select mb-4">
+            <option value="z">
+                Zaudēt svaru
+            </option>
+            <option value="s">
+                Saglabāt svaru
+            </option>
+            <option value="u">
+                Uzņemt svaru
+            </option>
+        </select>
+        <button class="btn btn-success w-100">
+            Izveidot profilu
+        </button>
+    </form>
 </div>
 {% endblock %}
