@@ -54,12 +54,11 @@ def init_db():
     conn.commit()
     conn.close()
 
-@app.route("/")
-@app.route("/sakums")
+@app.route("/sakums") #sākuma lapa, kur ir nosaukums, īss apraksts un poga, kas novirza uz tālāku darbību
 def sakums():
     return render_template("sakums.html")
 
-@app.route("/registreties", methods=["GET", "POST"])
+@app.route("/registreties", methods=["GET", "POST"])#reģistrācijas lapa, kurā jāreģistrējas jaunajiem lietotājiem
 def registreties():
     if request.method == "POST":
         lietotajs = request.form.get("lietotajs")
@@ -82,7 +81,7 @@ def registreties():
             flash("Šāds lietotājvārds jau eksistē!", "danger")
     return render_template("registreties.html")
 
-@app.route("/pievienoties", methods=["GET", "POST"])
+@app.route("/pievienoties", methods=["GET", "POST"])#ja lietotājs ir jau reģistrējies, tad reģistrācijas vietā pats novirza sevi uz pieteikšanās lapu, kur ievada lietotājvārdu un paroli
 def pievienoties():
     if request.method == "POST":
         lietotajs = request.form.get("lietotajs")
@@ -101,12 +100,12 @@ def pievienoties():
             flash("Nepareizs lietotājvārds vai parole!", "danger")
     return render_template("pievienoties.html")
 
-@app.route("/iziet")
+@app.route("/iziet")#uzspiežot pogu iziet labajā augšējā stūrī, lietotājs iziet no sava profila un atkal ir sākuma lapā
 def iziet():
     session.clear()
     return redirect(url_for("sakums"))
 
-@app.route("/kalk", methods=["GET", "POST"])
+@app.route("/kalk", methods=["GET", "POST"])#šajā lapā lietotājs ievadot savus datus un mērķi aprēķina cik kalorijas dienā ir jāuzņem
 def kalk():
 
     if "id" not in session:
@@ -140,7 +139,7 @@ def kalk():
         conn.close()
     return render_template("kalk.html", rezultats=rezultats)
 
-@app.route("/est", methods=["GET", "POST"])
+@app.route("/est", methods=["GET", "POST"])#šajā lapā lietotājs reģistrē katru ēšanas reizi un kalorijas, kas pēc tam tiek saglabātas arī viņa profilā
 def est():
     if "id" not in session:
         return redirect(url_for("pievienoties"))
@@ -162,7 +161,7 @@ def est():
     conn.close()
     return render_template("est.html", ieraksti=ieraksti)
 
-@app.route("/profils")
+@app.route("/profils")#lietotāja profils, kur ir redzama lietotāja informācija un uzņemtās kalorijas konkrētajā dienā
 def profils():
     if "id" not in session:
         return redirect(url_for("pievienoties"))
@@ -178,7 +177,7 @@ def profils():
     kcal = c.fetchone()
     conn.close()
     return render_template("profils.html",stats=stats,kcal=kcal)
-@app.route("/par")
+@app.route("/par")# primitīva lapa par mājaslapu, ko tā dara un kāds ir tās mērķis
 def par():
     return render_template("par.html")
 if __name__ == "__main__":
